@@ -1,12 +1,13 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { useSearchParams } from 'next/navigation';
+import TagFilter from '@/app/blog/TagFilter';
+import { useBlogFilters } from '@/app/blog/useBlogFilters';
+import { filterPosts } from '@/app/blog/filterPosts';
 import PostCard from '@/components/cards/PostCard';
 import type { Post } from '@/lib/types';
 
 const PAGE_SIZE = 9;
-const TOP_TAGS = 5;
 
 function Results({ posts }: { posts: Post[] }) {
   const [limit, setLimit] = useState(PAGE_SIZE);
@@ -39,62 +40,9 @@ function Results({ posts }: { posts: Post[] }) {
 }
 
 export default function BlogClient({ posts, tags }: { posts: Post[]; tags: string[] }) {
-  const params = useSearchParams();
-  const selected = params.get('tag') || '';
-  const [expanded, setExpanded] = useState(false);
-  const [query, setQuery] = useState(params.get('q') ?? '');
-  useEffect(() => {
-    function restoreSearch() {
-      setQuery(new URLSearchParams(window.location.search).get('q') ?? '');
-    }
-    window.addEventListener('popstate', restoreSearch);
-    return () => window.removeEventListener('popstate', restoreSearch);
-  }, []);
-
-  function search(value: string) {
-    setQuery(value);
-    const url = new URL(window.location.href);
-    if (value.trim()) url.searchParams.set('q', value);
-    else url.searchParams.delete('q');
-    window.history.replaceState(null, '', url);
-  }
-
-  function resetFilters() {
-    const url = new URL(window.location.href);
-    url.searchParams.delete('q');
-    url.searchParams.delete('tag');
-    setQuery('');
-    window.history.pushState(null, '', url);
-  }
-
+  const { query, selected, search, choose, resetFilters } = useBlogFilters();
   const term = query.trim().toLowerCase();
-  const visible = posts.filter(
-    (post) =>
-      (!selected || post.tags?.includes(selected)) &&
-      (!term ||
-        [post.title, post.description, ...(post.tags ?? [])]
-          .join(' ')
-          .toLowerCase()
-          .includes(term)),
-  );
-  const primaryTags = tags.slice(0, TOP_TAGS);
-  const extraTags = tags.slice(TOP_TAGS);
-  if (!expanded && extraTags.includes(selected)) primaryTags.push(selected);
-
-  function tagButton(tag: string) {
-    return (
-      <button key={tag} aria-pressed={selected === tag} onClick={() => choose(tag)}>
-        {tag || '전체'}
-      </button>
-    );
-  }
-
-  function choose(tag: string) {
-    const url = new URL(window.location.href);
-    if (tag) url.searchParams.set('tag', tag);
-    else url.searchParams.delete('tag');
-    window.history.pushState(null, '', url);
-  }
+  const visible = filterPosts(posts, selected, term);
   return (
     <div className="index-page">
       <div className="page-heading">
@@ -121,29 +69,7 @@ export default function BlogClient({ posts, tags }: { posts: Post[]; tags: strin
           />
         </label>
       </div>
-      {tags.length > 0 && (
-        <nav className="topics" aria-label="게시글 태그">
-          <div className="topic-list">
-            {tagButton('')}
-            {primaryTags.map(tagButton)}
-          </div>
-          {extraTags.length > 0 && (
-            <>
-              <button
-                aria-expanded={expanded}
-                aria-controls="extra-topics"
-                onClick={() => setExpanded(!expanded)}
-              >
-                {expanded ? '태그 접기' : '태그 더보기'}
-                <span aria-hidden />
-              </button>
-              <div id="extra-topics" inert={!expanded}>
-                <div className="topic-list">{extraTags.map(tagButton)}</div>
-              </div>
-            </>
-          )}
-        </nav>
-      )}
+      <TagFilter tags={tags} selected={selected} onSelect={choose} />
       <span className="sr-only" role="status">
         검색 결과 {visible.length}개
       </span>
