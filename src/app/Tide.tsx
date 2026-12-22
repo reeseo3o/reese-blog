@@ -11,6 +11,7 @@ import {
 import { useRef, useState } from 'react';
 import Silk from './Silk';
 
+const BLOG_LABEL_THRESHOLD = 0.12;
 const role = 'Product Engineer';
 function Board({ label }: { label: string }) {
   return (
@@ -33,14 +34,16 @@ function Board({ label }: { label: string }) {
 export default function Tide() {
   const stage = useRef<HTMLElement>(null);
   const reduced = useReducedMotion();
-  const { scrollYProgress: p } = useScroll({ target: stage, offset: ['start start', 'end start'] });
+  const { scrollYProgress } = useScroll({ target: stage, offset: ['start start', 'end start'] });
   const [label, setLabel] = useState(role);
-  useMotionValueEvent(p, 'change', (v) => setLabel(v > 0.12 ? 'Blog' : role));
-  const y = useTransform(p, [0, 0.85], ['0vh', '26vh']);
+  useMotionValueEvent(scrollYProgress, 'change', (progress) =>
+    setLabel(progress > BLOG_LABEL_THRESHOLD ? 'Blog' : role),
+  );
+  const headingOffset = useTransform(scrollYProgress, [0, 0.85], ['0vh', '26vh']);
   return (
     <section className="sheets" ref={stage}>
-      <Silk progress={p} reduced={!!reduced} />
-      <motion.h1 style={{ y }}>
+      <Silk progress={scrollYProgress} reduced={!!reduced} />
+      <motion.h1 style={{ y: headingOffset }}>
         Reese<span className="sr-only"> {role}</span>
         <Board label={reduced ? role : label} />
       </motion.h1>

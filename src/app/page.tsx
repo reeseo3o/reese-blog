@@ -1,5 +1,5 @@
 import { getPosts } from '@/lib/notion';
-import HomeClient from '@/app/HomeClient';
+import HomeContent from '@/app/HomeContent';
 import type { Metadata } from 'next';
 
 export const revalidate = 1800;
@@ -56,5 +56,5 @@ export default async function HomePage() {
   const allPosts = await getPosts();
   const posts = allPosts.slice(0, 5);
 
-  return <HomeClient posts={posts} />;
+  return <HomeContent posts={posts} />;
 }

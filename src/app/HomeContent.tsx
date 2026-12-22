@@ -9,7 +9,7 @@ function Published({ date }: { date: string }) {
   return <time dateTime={day}>{day.replaceAll('-', '.')}</time>;
 }
 
-export default function HomeClient({ posts }: { posts: Post[] }) {
+export default function HomeContent({ posts }: { posts: Post[] }) {
   return (
     <div className="journal">
       <Tide />
