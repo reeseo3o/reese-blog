@@ -1,13 +1,12 @@
 import { getPosts } from '@/lib/notion';
-import HomeClient from '@/app/HomeClient';
+import HomeContent from '@/app/HomeContent';
 import type { Metadata } from 'next';
 
 export const revalidate = 1800;
 
 export const metadata: Metadata = {
   title: 'Reese-log',
-  description:
-    '기록하고 나누며 함께 성장합니다. 작은 배움이 모여 만드는 임팩트를 믿습니다.',
+  description: '기록하고 나누며 함께 성장합니다. 작은 배움이 모여 만드는 임팩트를 믿습니다.',
   keywords: [
     '개발자 블로그',
     '프로덕트 개발',
@@ -31,8 +30,7 @@ export const metadata: Metadata = {
     locale: 'ko_KR',
     url: process.env.NEXT_PUBLIC_SITE_URL || 'https://reese-log.com',
     title: 'Reese-log - 기록하고 나누며 함께 성장합니다',
-    description:
-      '기록하고 나누며 함께 성장합니다. 작은 배움이 모여 만드는 임팩트를 믿습니다.',
+    description: '기록하고 나누며 함께 성장합니다. 작은 배움이 모여 만드는 임팩트를 믿습니다.',
     siteName: 'Reese-log',
     images: [
       {
@@ -46,8 +44,7 @@ export const metadata: Metadata = {
   twitter: {
     card: 'summary_large_image',
     title: 'Reese-log - 기록하고 나누며 함께 성장합니다',
-    description:
-      '기록하고 나누며 함께 성장합니다. 작은 배움이 모여 만드는 임팩트를 믿습니다.',
+    description: '기록하고 나누며 함께 성장합니다. 작은 배움이 모여 만드는 임팩트를 믿습니다.',
     images: ['/images/og-image.png'],
   },
   alternates: {
@@ -57,8 +54,7 @@ export const metadata: Metadata = {
 
 export default async function HomePage() {
   const allPosts = await getPosts();
-  const posts = allPosts.slice(0, 3);
+  const posts = allPosts.slice(0, 5);
 
-  return <HomeClient posts={posts} projects={[]} />;
+  return <HomeContent posts={posts} />;
 }
-

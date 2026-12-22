@@ -11,6 +11,38 @@ const navigation = [
   // { name: 'Projects', href: '/projects' }, // temporarily hidden
 ];
 
+function NavLabel({ text }: { text: string }) {
+  return (
+    <span
+      aria-label={text}
+      onPointerMove={(event) => {
+        if (
+          event.pointerType !== 'mouse' ||
+          window.matchMedia('(prefers-reduced-motion: reduce)').matches
+        )
+          return;
+        const rect = event.currentTarget.getBoundingClientRect();
+        Array.from(event.currentTarget.children).forEach((letter, i) => {
+          const distance = Math.abs(
+            event.clientX - rect.left - ((i + 0.5) * rect.width) / text.length,
+          );
+          (letter as HTMLElement).style.fontWeight = String(
+            500 + 300 * Math.max(0, 1 - distance / 24),
+          );
+        });
+      }}
+      onPointerLeave={(event) => {
+        for (const letter of Array.from(event.currentTarget.children))
+          (letter as HTMLElement).style.fontWeight = '';
+      }}
+    >
+      {Array.from(text, (char, i) => (
+        <span key={i}>{char}</span>
+      ))}
+    </span>
+  );
+}
+
 export default function Header() {
   const pathname = usePathname();
   const { theme, toggleTheme } = useTheme();
@@ -39,7 +71,7 @@ export default function Header() {
                         isActive ? 'text-foreground' : 'text-muted'
                       }`}
                     >
-                      {item.name}
+                      {pathname === '/' ? <NavLabel text={item.name} /> : item.name}
                       {isActive && (
                         <motion.div
                           layoutId="activeNav"
