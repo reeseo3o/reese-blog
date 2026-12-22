@@ -1,4 +1,5 @@
-body:has(.journal, .index-page) {
+body:has(.journal, .index-page, .reading-page),
+.editorial-header {
   --hover-ease: cubic-bezier(0.22, 0.68, 0.3, 1);
   --background: #f5f6f8;
   --foreground: #262930;
@@ -8,19 +9,14 @@ body:has(.journal, .index-page) {
   background: var(--background);
   color: var(--foreground);
 }
-[data-theme='dark'] body:has(.journal, .index-page) {
+[data-theme='dark'] :is(body:has(.journal, .index-page, .reading-page), .editorial-header) {
   --background: #16181d;
   --foreground: #edf0f5;
   --muted: #b5bcc8;
   --border: #363b45;
   --accent: #96baff;
 }
-body:has(.journal, .index-page) > header {
-  background: var(--background);
-  backdrop-filter: none;
-  border: 0;
-}
-body:has(.journal, .index-page) header button {
+.editorial-header button {
   background: none;
   border: 0;
   box-shadow: none;
@@ -29,13 +25,14 @@ body:has(.journal, .index-page) header button {
   display: grid;
   place-items: center;
 }
-body:has(.journal, .index-page) header a,
+.editorial-header a,
 .journal a {
   display: flex;
   align-items: center;
   min-height: 44px;
 }
-body:has(.journal, .index-page) :focus-visible {
+body:has(.journal, .index-page) :focus-visible,
+.editorial-header :focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 3px;
 }
@@ -44,7 +41,7 @@ body:has(.journal, .index-page) footer {
 }
 .journal,
 .index-page,
-body:has(.journal, .index-page) header nav,
+.editorial-header nav,
 body:has(.journal, .index-page) footer > div {
   width: min(1440px, 90%);
   margin-inline: auto;
@@ -331,7 +328,7 @@ body:has(.journal, .index-page) footer > div {
   color: var(--accent);
 }
 @media (max-width: 760px) {
-  body:has(.index-page) header :is(ul, nav > div > div) {
+  .editorial-header :is(ul, nav > div > div) {
     gap: 14px;
   }
   .page-heading {

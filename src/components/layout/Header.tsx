@@ -46,9 +46,16 @@ function NavLabel({ text }: { text: string }) {
 export default function Header() {
   const pathname = usePathname();
   const { theme, toggleTheme } = useTheme();
+  const isEditorial =
+    pathname === '/' ||
+    pathname === '/about' ||
+    pathname === '/blog' ||
+    pathname.startsWith('/blog/');
 
   return (
-    <header className="fixed top-0 left-0 right-0 z-50 bg-background/80 backdrop-blur-sm border-b border-border">
+    <header
+      className={`fixed top-0 left-0 right-0 z-50 ${isEditorial ? 'editorial-header' : 'bg-background/80 backdrop-blur-sm border-b border-border'}`}
+    >
       <nav className="mx-auto px-6 md:px-12 py-4">
         <div className="flex items-center justify-between">
           <Link href="/" className="text-sm md:text-xl font-bold relative group overflow-hidden">
