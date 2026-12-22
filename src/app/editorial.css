@@ -153,7 +153,7 @@ body:has(.journal, .index-page) footer > div {
   color: var(--muted);
 }
 /* Draw one line across the whole control, including gaps between flex items. */
-:is(.topics button, .page-heading nav a, .contacts a, .journal nav a, .section-title a) {
+.fade-underline {
   text-decoration: none;
   position: relative;
   transition: color 200ms var(--hover-ease);

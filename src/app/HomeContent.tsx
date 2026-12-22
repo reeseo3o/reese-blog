@@ -16,7 +16,9 @@ export default function HomeContent({ posts }: { posts: Post[] }) {
       <section className="entries" id="writing">
         <div className="section-title">
           <h2>Blog</h2>
-          <Link href="/blog">글 전체 보기</Link>
+          <Link className="fade-underline" href="/blog">
+            글 전체 보기
+          </Link>
         </div>
         {posts.length === 0 && <p>지금은 표시할 글이 없어요.</p>}
         {posts.map((post) => (
@@ -35,7 +37,7 @@ export default function HomeContent({ posts }: { posts: Post[] }) {
       </section>
       <nav aria-label="연락처">
         {socialLinks.map((link) => (
-          <a key={link.href} href={link.href}>
+          <a className="fade-underline" key={link.href} href={link.href}>
             {link.name}
           </a>
         ))}

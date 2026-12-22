@@ -123,6 +123,7 @@ export default async function AboutPage({
         <nav aria-label={text.language}>
           {(['ko', 'en'] as const).map((code) => (
             <Link
+              className="fade-underline"
               key={code}
               href={code === 'ko' ? '/about' : '/about?lang=en'}
               replace
@@ -149,7 +150,7 @@ export default async function AboutPage({
         <dt>{text.contact}</dt>
         <dd className="contacts">
           {socialLinks.map((link) => (
-            <a key={link.href} href={link.href}>
+            <a className="fade-underline" key={link.href} href={link.href}>
               {link.name}
             </a>
           ))}

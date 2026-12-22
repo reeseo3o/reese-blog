@@ -17,7 +17,12 @@ export default function TagFilter({ tags, selected, onSelect }: Props) {
 
   function tagButton(tag: string) {
     return (
-      <button key={tag} aria-pressed={selected === tag} onClick={() => onSelect(tag)}>
+      <button
+        className="fade-underline"
+        key={tag}
+        aria-pressed={selected === tag}
+        onClick={() => onSelect(tag)}
+      >
         {tag || '전체'}
       </button>
     );
@@ -32,6 +37,7 @@ export default function TagFilter({ tags, selected, onSelect }: Props) {
       {extraTags.length > 0 && (
         <>
           <button
+            className="fade-underline"
             aria-expanded={expanded}
             aria-controls="extra-topics"
             onClick={() => setExpanded(!expanded)}
