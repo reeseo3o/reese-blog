@@ -1,27 +1,28 @@
-import { getAllTags, getPostsPaginated } from '@/lib/notion';
+import { getPosts } from '@/lib/notion';
 import BlogClient from '@/app/blog/BlogClient';
 import type { Metadata } from 'next';
-import { Suspense } from 'react';
-import BlogListSkeleton from '@/components/blog/BlogListSkeleton';
+import { connection } from 'next/server';
 
 export const metadata: Metadata = {
-  title: 'Blog - Reese',
+  title: 'Blog',
   description: '개발 경험과 학습한 내용을 기록합니다',
 };
 
-export const revalidate = 1800;
-
 export default async function BlogPage() {
-  const tags = await getAllTags();
-  const initialData = await getPostsPaginated(1, 9, undefined);
-
-  return (
-    <Suspense fallback={<BlogListSkeleton />}>
-      <BlogClient
-        tags={tags}
-        initialPosts={initialData.posts}
-        initialHasMore={initialData.hasMore}
-      />
-    </Suspense>
-  );
+  // Render the URL's search and tag filters in the first HTML. getPosts caches the Notion data.
+  await connection();
+  const posts = await getPosts();
+  const counts = new Map<string, number>();
+  for (const post of posts) {
+    for (const tag of new Set(post.tags)) {
+      if (tag.trim()) counts.set(tag, (counts.get(tag) ?? 0) + 1);
+    }
+  }
+  const tags = [...counts].sort((a, b) => b[1] - a[1]).map(([tag]) => tag);
+  // The thumbnail endpoint resolves expiring Notion URLs on demand.
+  const summaries = posts.map((post) => ({
+    ...post,
+    thumbnail: post.thumbnail ? '/api/thumbnail/' + post.id : undefined,
+  }));
+  return <BlogClient posts={summaries} tags={tags} />;
 }

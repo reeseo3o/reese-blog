@@ -85,7 +85,7 @@ export default async function BlogDetailPage({ params }: Props) {
   });
 
   return (
-    <article className="px-6 py-14 md:py-20">
+    <article className="post-sheet px-6 py-14 md:py-20">
       <div className="mx-auto max-w-5xl">
         <header className="mb-14 max-w-4xl md:mb-16">
           <div className="mb-5 flex items-center gap-2 font-mono text-xs uppercase tracking-[0.08em] text-muted">
