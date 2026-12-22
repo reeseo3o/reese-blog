@@ -44,7 +44,8 @@ export default function Tide() {
     <section className="sheets" ref={stage}>
       <Silk progress={scrollYProgress} reduced={!!reduced} />
       <motion.h1 style={{ y: headingOffset }}>
-        Reese<span className="sr-only"> {role}</span>
+        <span className="hero-name">Reese</span>
+        <span className="sr-only"> {role}</span>
         <Board label={reduced ? role : label} />
       </motion.h1>
       <a href="#writing">

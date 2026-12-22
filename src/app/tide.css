@@ -153,6 +153,11 @@ main:has(.journal) {
   }
 }
 
+.hero-name {
+  position: relative;
+  inset-inline-start: -0.055em;
+}
+
 .board {
   display: grid;
   overflow: hidden;
