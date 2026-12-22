@@ -1,8 +1,6 @@
-import { getPosts } from '@/lib/notion';
+import { connection } from 'next/server';
 import HomeContent from '@/app/HomeContent';
 import type { Metadata } from 'next';
-
-export const revalidate = 1800;
 
 export const metadata: Metadata = {
   title: 'Reese-log',
@@ -53,8 +51,6 @@ export const metadata: Metadata = {
 };
 
 export default async function HomePage() {
-  const allPosts = await getPosts();
-  const posts = allPosts.slice(0, 5);
-
-  return <HomeContent posts={posts} />;
+  await connection();
+  return <HomeContent />;
 }

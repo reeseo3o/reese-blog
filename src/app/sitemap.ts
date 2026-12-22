@@ -1,8 +1,10 @@
+import { connection } from 'next/server';
 import { MetadataRoute } from 'next';
 import { getPosts } from '@/lib/notion';
 import { getAllProjects } from '@/lib/projects';
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  await connection();
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://reese-log.com';
 
   const staticPages: MetadataRoute.Sitemap = [
@@ -33,18 +35,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   ];
 
   // 블로그 포스트
-  let blogPages: MetadataRoute.Sitemap = [];
-  try {
-    const posts = await getPosts();
-    blogPages = posts.map((post) => ({
-      url: `${siteUrl}/blog/${post.slug}`,
-      lastModified: new Date(post.date),
-      changeFrequency: 'weekly' as const,
-      priority: 0.7,
-    }));
-  } catch (error) {
-    console.error('Error generating sitemap for blog posts:', error);
-  }
+  const posts = await getPosts();
+  const blogPages: MetadataRoute.Sitemap = posts.map((post) => ({
+    url: `${siteUrl}/blog/${post.slug}`,
+    lastModified: new Date(post.date),
+    changeFrequency: 'weekly',
+    priority: 0.7,
+  }));
 
   const projects = getAllProjects();
   const projectPages: MetadataRoute.Sitemap = projects.map((project) => ({
