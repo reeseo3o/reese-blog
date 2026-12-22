@@ -12,7 +12,7 @@ import { useRef, useState } from 'react';
 import Silk from './Silk';
 
 const BLOG_LABEL_THRESHOLD = 0.12;
-const role = 'Product Engineer';
+const role = 'Frontend Engineer';
 function Board({ label }: { label: string }) {
   return (
     <span className="board" aria-hidden>

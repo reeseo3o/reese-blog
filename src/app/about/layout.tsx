@@ -2,10 +2,10 @@ import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
   title: 'About',
-  description: '프로덕트 엔지니어 Reese의 관심 분야와 일하는 방식을 소개합니다.',
+  description: '프론트엔드 엔지니어 Reese의 관심 분야와 일하는 방식을 소개합니다.',
   openGraph: {
     title: 'About - Reese',
-    description: '프로덕트 엔지니어 Reese의 관심 분야와 일하는 방식을 소개합니다.',
+    description: '프론트엔드 엔지니어 Reese의 관심 분야와 일하는 방식을 소개합니다.',
     type: 'profile',
     images: [
       {
