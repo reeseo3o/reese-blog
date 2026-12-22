@@ -59,6 +59,14 @@ export default function BlogClient({ posts, tags }: { posts: Post[]; tags: strin
     window.history.replaceState(null, '', url);
   }
 
+  function resetFilters() {
+    const url = new URL(window.location.href);
+    url.searchParams.delete('q');
+    url.searchParams.delete('tag');
+    setQuery('');
+    window.history.pushState(null, '', url);
+  }
+
   const term = query.trim().toLowerCase();
   const visible = posts.filter(
     (post) =>
@@ -146,14 +154,7 @@ export default function BlogClient({ posts, tags }: { posts: Post[]; tags: strin
           {posts.length ? (
             <>
               <p>조건에 맞는 글이 없어요.</p>
-              <button
-                onClick={() => {
-                  search('');
-                  choose('');
-                }}
-              >
-                검색과 태그 초기화
-              </button>
+              <button onClick={resetFilters}>검색과 태그 초기화</button>
             </>
           ) : (
             <p>아직 공개된 글이 없어요.</p>
