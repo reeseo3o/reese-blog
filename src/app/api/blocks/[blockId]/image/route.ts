@@ -1,8 +1,10 @@
+import { notionFetch } from '@/lib/notion-request';
 import { NextRequest, NextResponse } from 'next/server';
 import { Client } from '@notionhq/client';
 import { MEDIA_BROWSER_CACHE_CONTROL, MEDIA_CDN_CACHE_CONTROL } from '@/lib/media-cache';
 
 const notion = new Client({
+  fetch: notionFetch,
   auth: process.env.NOTION_TOKEN || process.env.NOTION_API_KEY,
 });
 
