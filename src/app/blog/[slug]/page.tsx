@@ -1,5 +1,8 @@
+import Link from 'next/link';
+import type { NotionRichText } from '@/lib/types';
+import { ReadingBody, CopyLink } from './ReadingTools';
 import { notFound } from 'next/navigation';
-import { getPostBySlug, getPageBlocks, extractDescriptionFromBlocks } from '@/lib/notion';
+import { getPosts, getPostBySlug, getPageBlocks, extractDescriptionFromBlocks } from '@/lib/notion';
 import NotionRenderer from '@/components/notion/NotionRenderer';
 import Comments from '@/components/Comments';
 import type { Metadata } from 'next';
@@ -76,62 +79,63 @@ export default async function BlogDetailPage({ params }: Props) {
     notFound();
   }
 
-  const blocks = await getPageBlocks(post.id);
-
-  const formattedDate = new Date(post.date).toLocaleDateString('ko-KR', {
-    year: 'numeric',
-    month: 'long',
-    day: 'numeric',
+  const [blocks, posts] = await Promise.all([
+    getPageBlocks(post.id),
+    getPosts().catch((error) => {
+      console.error('인접 게시글을 가져오지 못했습니다.', error);
+      return [];
+    }),
+  ]);
+  const index = posts.findIndex((item) => item.id === post.id);
+  const older = index >= 0 ? posts[index + 1] : undefined;
+  const newer = index > 0 ? posts[index - 1] : undefined;
+  const sections = blocks.flatMap((block) => {
+    if (!['heading_1', 'heading_2', 'heading_3'].includes(block.type)) return [];
+    const value = block[block.type] as { rich_text?: NotionRichText[] } | undefined;
+    const title = value?.rich_text
+      ?.map((item) => item.plain_text)
+      .join('')
+      .trim();
+    return title ? [{ id: block.id, title, level: Number(block.type.at(-1)) }] : [];
   });
 
   return (
-    <article className="post-sheet px-6 py-14 md:py-20">
-      <div className="mx-auto max-w-5xl">
-        <header className="mb-14 max-w-4xl md:mb-16">
-          <div className="mb-5 flex items-center gap-2 font-mono text-xs uppercase tracking-[0.08em] text-muted">
-            {post.category && (
-              <>
-                <span>{post.category}</span>
-                <span>•</span>
-              </>
-            )}
-            <time dateTime={post.date}>{formattedDate}</time>
-          </div>
-
-          <h1 className="text-4xl font-semibold leading-[1.08] tracking-[-0.045em] md:text-6xl">
-            {post.title}
-          </h1>
-
-          {post.description && (
-            <p className="mt-7 max-w-3xl text-lg leading-relaxed text-muted md:text-xl">
-              {post.description}
-            </p>
-          )}
-
-          {post.tags && post.tags.length > 0 && (
-            <div className="mt-7 flex flex-wrap gap-2">
-              {post.tags.map((tag) => (
-                <span
-                  key={tag}
-                  className="rounded-full border border-border px-3 py-1 font-mono text-xs text-muted"
-                >
-                  #{tag}
-                </span>
-              ))}
-            </div>
-          )}
-        </header>
-
-        <hr className="mb-14 border-border md:mb-16" />
-
-        <div className="mx-auto max-w-[72ch]">
-          <NotionRenderer blocks={blocks} />
+    <article className="post-sheet reading-page">
+      <header className="post-intro">
+        <div className="post-meta">
+          <time dateTime={post.date}>{post.date.slice(0, 10).replaceAll('-', '.')}</time>
+          {post.category && <span>{post.category}</span>}
+          {post.tags?.map((tag) => (
+            <Link key={tag} href={{ pathname: '/blog', query: { tag } }}>
+              #{tag}
+            </Link>
+          ))}
         </div>
-
-        <div className="mx-auto max-w-[72ch]">
-          <Comments />
+        <h1>{post.title}</h1>
+        {post.description && <p>{post.description}</p>}
+      </header>
+      <ReadingBody key={post.id} sections={sections}>
+        <NotionRenderer blocks={blocks} />
+      </ReadingBody>
+      <nav className="post-links" aria-label="다른 글">
+        {older && (
+          <Link href={'/blog/' + older.slug}>
+            <span>이전 글</span>
+            {older.title}
+          </Link>
+        )}
+        {newer && (
+          <Link href={'/blog/' + newer.slug}>
+            <span>다음 글</span>
+            {newer.title}
+          </Link>
+        )}
+        <div>
+          <Link href="/blog">← 글 전체 보기</Link>
+          <CopyLink />
         </div>
-      </div>
+      </nav>
+      <Comments />
     </article>
   );
 }

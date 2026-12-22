@@ -10,9 +10,9 @@ const articles = {
 const copy = {
   ko: {
     language: '소개 언어',
-    intro: '안녕하세요. 제품을 만드는 엔지니어 Reese입니다.',
+    intro: '안녕하세요. 프런트엔드 엔지니어 Reese입니다.',
     bio: [
-      '프런트엔드를 중심으로 일합니다. 기능을 설계할 때는 사용자가 어디에서 막히는지부터 살펴봅니다.',
+      '기능을 설계할 때는 사용자가 어디에서 막히는지부터 살펴봅니다.',
       '화면을 구현하고 나면 기다리는 시간이 줄었는지, 문제가 생겨도 하던 일을 이어갈 수 있는지 확인합니다.',
     ],
     focus: '관심 분야',
@@ -53,9 +53,8 @@ const copy = {
   },
   en: {
     language: 'Language',
-    intro: 'Hi, I’m Reese, a product engineer.',
+    intro: 'Hi, I’m Reese, a frontend engineer.',
     bio: [
-      'I work primarily on the frontend.',
       'Before designing a feature, I\u00a0look for where people get stuck.',
       'After I build it, I check how\u00a0long they have to wait',
       'and whether they can pick up where they\u00a0left\u00a0off when something goes wrong.',
@@ -136,7 +135,7 @@ export default async function AboutPage({
         </nav>
       </div>
       <section>
-        <h2>Product Engineer</h2>
+        <h2>Frontend Engineer</h2>
         <div>
           <p className="intro">{text.intro}</p>
           <AboutParagraph lines={text.bio} />

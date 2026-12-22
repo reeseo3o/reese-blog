@@ -120,7 +120,10 @@ function NotionBlock({ block, isDark }: { block: NotionBlockType; isDark: boolea
         return (
           <details className="group my-6 rounded-lg border border-border/50 bg-muted/5 transition-all hover:bg-muted/10">
             <summary className="cursor-pointer list-none rounded-lg px-5 py-4 text-3xl font-bold transition-colors hover:bg-accent/5">
-              <h2 className="m-0 flex items-center gap-3 text-[inherit] font-[inherit] leading-[inherit]">
+              <h2
+                id={block.id}
+                className="m-0 flex items-center gap-3 text-[inherit] font-[inherit] leading-[inherit]"
+              >
                 <span
                   className="flex-shrink-0 text-2xl text-accent transition-transform duration-200 group-open:rotate-90"
                   aria-hidden="true"
@@ -139,7 +142,10 @@ function NotionBlock({ block, isDark }: { block: NotionBlockType; isDark: boolea
         );
       }
       return (
-        <h2 className="mb-6 mt-16 text-3xl font-semibold leading-tight tracking-[-0.035em] md:text-4xl">
+        <h2
+          id={block.id}
+          className="mb-6 mt-16 text-3xl font-semibold leading-tight tracking-[-0.035em] md:text-4xl"
+        >
           <RichText richText={value?.rich_text} />
         </h2>
       );
@@ -149,7 +155,10 @@ function NotionBlock({ block, isDark }: { block: NotionBlockType; isDark: boolea
         return (
           <details className="group my-5 rounded-lg border border-border/50 bg-muted/5 transition-all hover:bg-muted/10">
             <summary className="cursor-pointer list-none rounded-lg px-4 py-3 text-2xl font-bold transition-colors hover:bg-accent/5">
-              <h3 className="m-0 flex items-center gap-3 text-[inherit] font-[inherit] leading-[inherit]">
+              <h3
+                id={block.id}
+                className="m-0 flex items-center gap-3 text-[inherit] font-[inherit] leading-[inherit]"
+              >
                 <span
                   className="flex-shrink-0 text-xl text-accent transition-transform duration-200 group-open:rotate-90"
                   aria-hidden="true"
@@ -168,7 +177,10 @@ function NotionBlock({ block, isDark }: { block: NotionBlockType; isDark: boolea
         );
       }
       return (
-        <h3 className="mb-5 mt-14 text-2xl font-semibold leading-tight tracking-[-0.03em] md:text-3xl">
+        <h3
+          id={block.id}
+          className="mb-5 mt-14 text-2xl font-semibold leading-tight tracking-[-0.03em] md:text-3xl"
+        >
           <RichText richText={value?.rich_text} />
         </h3>
       );
@@ -178,7 +190,10 @@ function NotionBlock({ block, isDark }: { block: NotionBlockType; isDark: boolea
         return (
           <details className="group my-4 rounded-lg border border-border/50 bg-muted/5 transition-all hover:bg-muted/10">
             <summary className="cursor-pointer list-none rounded-lg px-4 py-3 text-xl font-semibold transition-colors hover:bg-accent/5">
-              <h4 className="m-0 flex items-center gap-3 text-[inherit] font-[inherit] leading-[inherit]">
+              <h4
+                id={block.id}
+                className="m-0 flex items-center gap-3 text-[inherit] font-[inherit] leading-[inherit]"
+              >
                 <span
                   className="flex-shrink-0 text-lg text-accent transition-transform duration-200 group-open:rotate-90"
                   aria-hidden="true"
@@ -197,7 +212,10 @@ function NotionBlock({ block, isDark }: { block: NotionBlockType; isDark: boolea
         );
       }
       return (
-        <h4 className="mb-4 mt-10 text-xl font-semibold leading-snug tracking-[-0.02em] md:text-2xl">
+        <h4
+          id={block.id}
+          className="mb-4 mt-10 text-xl font-semibold leading-snug tracking-[-0.02em] md:text-2xl"
+        >
           <RichText richText={value?.rich_text} />
         </h4>
       );

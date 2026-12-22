@@ -153,6 +153,11 @@ main:has(.journal) {
   }
 }
 
+.hero-name {
+  position: relative;
+  inset-inline-start: -0.055em;
+}
+
 .board {
   display: grid;
   overflow: hidden;
@@ -203,15 +208,7 @@ main:has(.journal) {
     transform: none;
   }
 }
-body:has(.journal) header nav a {
-  color: var(--foreground);
-}
 body:has(.journal) header button {
   background: transparent;
   backdrop-filter: none;
-}
-body:has(.journal) header nav li a span {
-  transition: font-weight 200ms var(--hover-ease);
-  display: inline-block;
-  text-align: center;
 }

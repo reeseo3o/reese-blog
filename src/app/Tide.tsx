@@ -12,7 +12,7 @@ import { useRef, useState } from 'react';
 import Silk from './Silk';
 
 const BLOG_LABEL_THRESHOLD = 0.12;
-const role = 'Product Engineer';
+const role = 'Frontend Engineer';
 function Board({ label }: { label: string }) {
   return (
     <span className="board" aria-hidden>
@@ -44,7 +44,8 @@ export default function Tide() {
     <section className="sheets" ref={stage}>
       <Silk progress={scrollYProgress} reduced={!!reduced} />
       <motion.h1 style={{ y: headingOffset }}>
-        Reese<span className="sr-only"> {role}</span>
+        <span className="hero-name">Reese</span>
+        <span className="sr-only"> {role}</span>
         <Board label={reduced ? role : label} />
       </motion.h1>
       <a href="#writing">
