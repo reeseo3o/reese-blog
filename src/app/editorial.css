@@ -153,7 +153,7 @@ body:has(.journal, .index-page) footer > div {
 .fade-underline {
   text-decoration: none;
   position: relative;
-  transition: color 200ms var(--hover-ease);
+  transition: color 200ms var(--hover-ease, ease-out);
 
   &::after {
     content: '';
@@ -163,7 +163,7 @@ body:has(.journal, .index-page) footer > div {
     background: currentColor;
     pointer-events: none;
     opacity: 0;
-    transition: opacity 160ms var(--hover-ease);
+    transition: opacity 160ms var(--hover-ease, ease-out);
   }
 
   &:is(:hover, :focus-visible, [aria-pressed='true'], [aria-current='page']) {
@@ -172,6 +172,11 @@ body:has(.journal, .index-page) footer > div {
       opacity: 1;
     }
   }
+}
+header nav .fade-underline,
+header nav .fade-underline::after {
+  transition-duration: 180ms;
+  transition-timing-function: ease-out;
 }
 .index-page :is([aria-pressed='true'], [aria-current='page']) {
   font-weight: 600;
