@@ -285,7 +285,7 @@ export default function NotFound() {
             className="group relative px-8 py-3 font-medium text-muted hover:text-foreground transition-colors duration-300"
           >
             <span className="flex items-center gap-2">
-              블로그 둘러보기
+              글 전체 보기
               <svg
                 className="w-4 h-4 group-hover:translate-x-1 transition-transform"
                 fill="none"
