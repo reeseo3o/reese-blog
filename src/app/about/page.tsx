@@ -1,6 +1,12 @@
 import Link from 'next/link';
 import { socialLinks } from '@/data/social';
 
+const articles = {
+  errors: 'error-as-ux-react-error-handling',
+  performance: 'Improving-lcp-using-cloudfront-and-lambda-edge',
+  ai: 'ai-era-programming-yes-and',
+} as const;
+
 const copy = {
   ko: {
     language: '소개 언어',
@@ -16,30 +22,33 @@ const copy = {
     work: '일하는 방식',
     all: '글 전체 보기',
     principles: [
-      [
-        '사용자가 다음에 할 일을 생각합니다',
-        [
+      {
+        title: '사용자가 다음에 할 일을 생각합니다',
+        body: [
           '저장에 실패했다면 입력한 내용은 그대로 남아 있어야 합니다.',
           '에러 메시지를 쓸 때도 사용자가 무엇을 다시 시도할 수 있는지 함께 고민합니다.',
         ],
-        '에러도 UX다',
-      ],
-      [
-        '변화는 측정해서 확인합니다',
-        [
+        label: '에러도 UX다',
+        slug: articles.errors,
+      },
+      {
+        title: '변화는 측정해서 확인합니다',
+        body: [
           '이미지 크기와 전송 방식을 바꾸면 사용자가 얼마나 덜 기다리게 될까요?',
           '화면에서 가장 큰 콘텐츠가 나타나기까지 걸리는 시간(LCP)을 기준으로 살펴봅니다.',
         ],
-        '이미지 리사이징으로 LCP 개선하기',
-      ],
-      [
-        'AI와 함께 일하는 방법을 탐구합니다',
-        [
+        label: '이미지 리사이징으로 LCP 개선하기',
+        slug: articles.performance,
+      },
+      {
+        title: 'AI와 함께 일하는 방법을 탐구합니다',
+        body: [
           'AI가 코드를 쓰는 동안 엔지니어는 어떤 문제를 정의하고, 어떤 판단을 직접 내려야 할까요?',
           '이 질문을 따라 읽은 글을 번역하고 배운 점을 기록합니다.',
         ],
-        'AI 시대에도 프로그래밍을 계속 해도 될까요? (번역)',
-      ],
+        label: 'AI 시대에도 프로그래밍을 계속 해도 될까요? (번역)',
+        slug: articles.ai,
+      },
     ],
   },
   en: {
@@ -58,41 +67,38 @@ const copy = {
     work: 'How I work',
     all: 'View all posts',
     principles: [
-      [
-        'Design for the next step',
-        [
+      {
+        title: 'Design for the next step',
+        body: [
           'If saving fails, the user’s\u00a0draft should still be there.',
           'When I write an error message, I\u00a0think\u00a0about what they can do to recover.',
         ],
-        'Errors are part of the experience (Korean)',
-      ],
-      [
-        'Measure the change',
-        [
+        label: 'Errors are part of the experience (Korean)',
+        slug: articles.errors,
+      },
+      {
+        title: 'Measure the change',
+        body: [
           'How much sooner can\u00a0people see the main image?',
           'I use Largest\u00a0Contentful\u00a0Paint to understand',
           'the effect of resizing images and changing how they’re delivered.',
         ],
-        'Improving LCP with image resizing (Korean)',
-      ],
-      [
-        'Explore how engineers work with AI',
-        [
+        label: 'Improving LCP with image resizing (Korean)',
+        slug: articles.performance,
+      },
+      {
+        title: 'Explore how engineers work with AI',
+        body: [
           'When AI writes code, which\u00a0problems should engineers define',
           'and which decisions should we make ourselves?',
           'I translate and write about what I\u00a0read as I explore these questions.',
         ],
-        'Should we keep programming in the age of AI? (Korean translation)',
-      ],
+        label: 'Should we keep programming in the age of AI? (Korean translation)',
+        slug: articles.ai,
+      },
     ],
   },
 } as const;
-const related = [
-  'error-as-ux-react-error-handling',
-  'Improving-lcp-using-cloudfront-and-lambda-edge',
-  'ai-era-programming-yes-and',
-];
-
 function AboutParagraph({ lines }: { lines: readonly string[] }) {
   return (
     <p className="about-paragraph">
@@ -152,11 +158,11 @@ export default async function AboutPage({
       <section>
         <h2>{text.work}</h2>
         <div>
-          {text.principles.map(([title, body, label], i) => (
-            <article key={title}>
+          {text.principles.map(({ title, body, label, slug }) => (
+            <article key={slug}>
               <h3>{title}</h3>
               <AboutParagraph lines={body} />
-              <Link href={'/blog/' + related[i]}>{label}</Link>
+              <Link href={'/blog/' + slug}>{label}</Link>
             </article>
           ))}
         </div>
