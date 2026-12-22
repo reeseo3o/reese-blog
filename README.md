@@ -14,7 +14,7 @@
 
 ### 환경 설정
 
-Node.js 20.9 이상과 pnpm 10을 사용합니다.
+Node.js 26 LTS와 pnpm 10.23.0을 사용합니다. asdf를 사용한다면 `.tool-versions`에 지정된 Node.js 버전을 설치하세요.
 
 ```bash
 # 의존성 설치
