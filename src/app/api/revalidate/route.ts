@@ -25,8 +25,8 @@ export async function POST(request: NextRequest) {
     // A body is optional when all blog caches should be invalidated.
   }
 
-  revalidateTag(NOTION_POSTS_CACHE_TAG);
-  revalidateTag(NOTION_BLOCKS_CACHE_TAG);
+  revalidateTag(NOTION_POSTS_CACHE_TAG, { expire: 0 });
+  revalidateTag(NOTION_BLOCKS_CACHE_TAG, { expire: 0 });
   revalidatePath('/');
   revalidatePath('/blog');
   revalidatePath('/blog/[slug]', 'page');

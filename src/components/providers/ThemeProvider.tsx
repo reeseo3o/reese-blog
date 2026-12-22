@@ -1,6 +1,6 @@
 'use client';
 
-import { createContext, useContext, useEffect, useState, ReactNode } from 'react';
+import { createContext, useContext, useEffect, useSyncExternalStore, ReactNode } from 'react';
 
 type Theme = 'light' | 'dark';
 
@@ -24,48 +24,37 @@ interface ThemeProviderProps {
   children: ReactNode;
 }
 
-export default function ThemeProvider({ children }: ThemeProviderProps) {
-  const [theme, setThemeState] = useState<Theme>('light');
-  const [mounted, setMounted] = useState(false);
+const darkMode = '(prefers-color-scheme: dark)';
 
-  useEffect(() => {
-    setMounted(true);
+function readTheme(): Theme {
+  const saved = localStorage.getItem('theme');
+  if (saved === 'light' || saved === 'dark') return saved;
+  return window.matchMedia(darkMode).matches ? 'dark' : 'light';
+}
 
-    const savedTheme = localStorage.getItem('theme') as Theme | null;
-
-    if (savedTheme) {
-      setThemeState(savedTheme);
-      document.documentElement.setAttribute('data-theme', savedTheme);
-    } else {
-      const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-      const systemTheme = prefersDark ? 'dark' : 'light';
-      setThemeState(systemTheme);
-      document.documentElement.setAttribute('data-theme', systemTheme);
-    }
-  }, []);
-
-  useEffect(() => {
-    if (!mounted) return;
-
-    const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
-    const handleChange = (e: MediaQueryListEvent) => {
-      const savedTheme = localStorage.getItem('theme');
-      if (!savedTheme) {
-        const newTheme = e.matches ? 'dark' : 'light';
-        setThemeState(newTheme);
-        document.documentElement.setAttribute('data-theme', newTheme);
-      }
-    };
-
-    mediaQuery.addEventListener('change', handleChange);
-    return () => mediaQuery.removeEventListener('change', handleChange);
-  }, [mounted]);
-
-  const setTheme = (newTheme: Theme) => {
-    setThemeState(newTheme);
-    localStorage.setItem('theme', newTheme);
-    document.documentElement.setAttribute('data-theme', newTheme);
+function subscribeTheme(notify: () => void) {
+  const media = window.matchMedia(darkMode);
+  media.addEventListener('change', notify);
+  window.addEventListener('storage', notify);
+  window.addEventListener('themechange', notify);
+  return () => {
+    media.removeEventListener('change', notify);
+    window.removeEventListener('storage', notify);
+    window.removeEventListener('themechange', notify);
   };
+}
+
+function setTheme(theme: Theme) {
+  localStorage.setItem('theme', theme);
+  window.dispatchEvent(new Event('themechange'));
+}
+
+export default function ThemeProvider({ children }: ThemeProviderProps) {
+  const theme = useSyncExternalStore<Theme>(subscribeTheme, readTheme, () => 'light');
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = readTheme();
+  }, [theme]);
 
   const toggleTheme = () => {
     const newTheme = theme === 'light' ? 'dark' : 'light';

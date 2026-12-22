@@ -11,7 +11,16 @@ type Props = Omit<ImageProps, 'onError' | 'onLoad'> & {
   onLoadingStateChange?: (isLoading: boolean) => void;
 };
 
-export default function SafeImage({
+function sourceUrl(src: ImageProps['src']) {
+  if (typeof src === 'string') return src;
+  return 'default' in src ? src.default.src : src.src;
+}
+
+export default function SafeImage(props: Props) {
+  return <ImageWithRetry key={sourceUrl(props.src)} {...props} />;
+}
+
+function ImageWithRetry({
   src,
   alt,
   fallbackSrc,
@@ -23,16 +32,11 @@ export default function SafeImage({
   const [currentSrc, setCurrentSrc] = useState(src);
   const [isLoading, setIsLoading] = useState(true);
   const retryCountRef = useRef(0);
-  const imageKeyRef = useRef(0);
+  const retryTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
   const resolvedFallback = useMemo(() => fallbackSrc ?? '/images/og-image.png', [fallbackSrc]);
 
-  useEffect(() => {
-    setCurrentSrc(src);
-    setIsLoading(true);
-    retryCountRef.current = 0;
-    imageKeyRef.current += 1;
-  }, [src]);
+  useEffect(() => () => clearTimeout(retryTimer.current), []);
 
   useEffect(() => {
     onLoadingStateChange?.(isLoading);
@@ -53,7 +57,7 @@ export default function SafeImage({
     setIsLoading(true);
 
     // URL에 타임스탬프 추가하여 재시도
-    const original = typeof src === 'string' ? src : String(src);
+    const original = sourceUrl(src);
     try {
       const next = buildRetryImageSrc(
         original,
@@ -61,10 +65,8 @@ export default function SafeImage({
         typeof window !== 'undefined' ? window.location.origin : 'http://localhost',
       );
 
-      setTimeout(() => {
-        setCurrentSrc(next);
-        imageKeyRef.current += 1;
-      }, retryDelayMs);
+      clearTimeout(retryTimer.current);
+      retryTimer.current = setTimeout(() => setCurrentSrc(next), retryDelayMs);
     } catch {
       // URL 파싱 실패 시 즉시 fallback
       setCurrentSrc(resolvedFallback);
@@ -75,7 +77,7 @@ export default function SafeImage({
   return (
     <Image
       {...rest}
-      key={imageKeyRef.current}
+      key={sourceUrl(currentSrc)}
       src={currentSrc}
       alt={alt}
       onLoad={handleLoad}

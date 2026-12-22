@@ -2,7 +2,7 @@
 
 ## 기술 스택
 
-- **Framework**: Next.js 15 (App Router)
+- **Framework**: Next.js 16 (App Router)
 - **Language**: TypeScript
 - **Styling**: Tailwind CSS v4
 - **CMS**: Notion API
@@ -13,6 +13,8 @@
 ## 시작하기
 
 ### 환경 설정
+
+Node.js 26 LTS와 pnpm 10.23.0을 사용합니다. asdf를 사용한다면 `.tool-versions`에 지정된 Node.js 버전을 설치하세요.
 
 ```bash
 # 의존성 설치
