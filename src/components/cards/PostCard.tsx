@@ -2,7 +2,7 @@ import Link from 'next/link';
 import SafeImage from '@/components/SafeImage';
 import type { Post } from '@/lib/types';
 
-export default function PostCard({ post, priority }: { post: Post; priority: boolean }) {
+export default function PostCard({ post, preload }: { post: Post; preload: boolean }) {
   const date = post.date.slice(0, 10);
   return (
     <article>
@@ -28,7 +28,7 @@ export default function PostCard({ post, priority }: { post: Post; priority: boo
               alt=""
               fill
               sizes="(max-width: 760px) 88px, 160px"
-              priority={priority}
+              preload={preload}
               className="object-cover"
             />
           </div>

@@ -28,7 +28,7 @@ function Results({ posts }: { posts: Post[] }) {
   return (
     <>
       {posts.slice(0, limit).map((post, index) => (
-        <PostCard key={post.id} post={post} priority={index === 0} />
+        <PostCard key={post.id} post={post} preload={index === 0} />
       ))}
       {hasMore && (
         <button className="more" ref={more} onClick={() => setLimit((n) => n + PAGE_SIZE)}>
