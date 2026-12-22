@@ -25,6 +25,7 @@
     "build": "next build",
     "start": "next start",
     "test": "node --test tests/*.test.mjs",
+    "test:notion-build": "node tests/notion-build.mjs",
     "lint": "eslint .",
     "format": "prettier . --write",
     "format:check": "prettier . --check"
