@@ -3,8 +3,8 @@ import type {
   DatabaseObjectResponse,
   PageObjectResponse,
   QueryDataSourceResponse,
-  DataSourceObjectResponse,
 } from '@notionhq/client/build/src/api-endpoints';
+import { notionFetch, shareInFlight } from '@/lib/notion-request';
 import { unstable_cache } from 'next/cache';
 import { cache } from 'react';
 import {
@@ -16,119 +16,22 @@ import { Post, NotionBlock as NotionBlockType } from '@/lib/types';
 
 const notion = new Client({
   auth: process.env.NOTION_TOKEN || process.env.NOTION_API_KEY,
+  fetch: notionFetch,
   notionVersion: '2025-09-03',
 });
 
 const DATABASE_ID = process.env.NOTION_DATABASE_ID || '';
 
-let propertyNamesCache: { [key: string]: string } | null = null;
-
-async function getPropertyNamesFromActualData(
-  dataSourceId: string,
-): Promise<{ [key: string]: string }> {
-  try {
-    const response: QueryDataSourceResponse = await notion.dataSources.query({
-      data_source_id: dataSourceId,
-      page_size: 1,
-    });
-
-    if (response.results.length === 0) {
-      console.error('⚠️ [Notion] 데이터베이스에 페이지가 없습니다.');
-      return {};
-    }
-
-    const firstPage = response.results[0] as PageObjectResponse;
-    const properties = firstPage.properties;
-
-    const mapping: { [key: string]: string } = {};
-
-    for (const propName in properties) {
-      const lowerName = propName.toLowerCase();
-      mapping[lowerName] = propName;
-    }
-
-    return mapping;
-  } catch (error) {
-    console.error('[Notion] 실제 데이터에서 속성 이름 추출 실패:', error);
-    throw error;
-  }
-}
-
-async function getDatabasePropertyNames(databaseId: string): Promise<{ [key: string]: string }> {
-  if (propertyNamesCache) {
-    return propertyNamesCache;
-  }
-
-  try {
-    await notion.databases.retrieve({
-      database_id: databaseId,
-    });
-
-    const dataSourceId = await getDataSourceId(databaseId);
-    const dataSource = await notion.dataSources.retrieve({
-      data_source_id: dataSourceId,
-    });
-    const properties = (dataSource as DataSourceObjectResponse).properties;
-
-    if (!properties || typeof properties !== 'object' || Object.keys(properties).length === 0) {
-      console.warn('⚠️ [Notion] databases.retrieve에서 properties를 가져올 수 없습니다.');
-      const dataSourceId = await getDataSourceId(databaseId);
-      const mapping = await getPropertyNamesFromActualData(dataSourceId);
-
-      if (Object.keys(mapping).length > 0) {
-        propertyNamesCache = mapping;
-        return mapping;
-      }
-
-      return {};
-    }
-
-    const mapping: { [key: string]: string } = {};
-
-    for (const propName in properties) {
-      const lowerName = propName.toLowerCase();
-      mapping[lowerName] = propName;
-    }
-
-    propertyNamesCache = mapping;
-    return mapping;
-  } catch (error) {
-    console.error('❌ [Notion] Database 속성 이름 가져오기 실패:', error);
-
-    try {
-      const dataSourceId = await getDataSourceId(databaseId);
-      const mapping = await getPropertyNamesFromActualData(dataSourceId);
-      if (Object.keys(mapping).length > 0) {
-        propertyNamesCache = mapping;
-        return mapping;
-      }
-    } catch (fallbackError) {
-      console.error('❌ [Notion] Fallback도 실패:', fallbackError);
-      throw fallbackError;
-    }
-
-    return {};
-  }
-}
-
-async function getDataSourceId(databaseId: string): Promise<string> {
-  try {
-    const response = await notion.databases.retrieve({
-      database_id: databaseId,
-    });
-
-    const dataSources = (response as DatabaseObjectResponse).data_sources;
-
-    if (!dataSources || dataSources.length === 0) {
-      throw new Error('데이터베이스에 data source가 없습니다.');
-    }
-
-    return dataSources[0].id;
-  } catch (error) {
-    console.error('❌ [Notion] Data Source ID 가져오기 실패:', error);
-    throw error;
-  }
-}
+const getDataSourceId = unstable_cache(
+  shareInFlight(async (databaseId: string) => {
+    const response = await notion.databases.retrieve({ database_id: databaseId });
+    const id = (response as DatabaseObjectResponse).data_sources?.[0]?.id;
+    if (!id) throw new Error('데이터베이스에 data source가 없습니다.');
+    return id;
+  }),
+  ['notion-data-source'],
+  { revalidate: NOTION_CACHE_REVALIDATE_SECONDS, tags: [NOTION_POSTS_CACHE_TAG] },
+);
 
 function getStringPropertyValue(property: PageObjectResponse['properties'][string]): string {
   if (!property) return '';
@@ -175,13 +78,13 @@ function getDatePropertyValue(
   }
 }
 
-async function fetchPostsFromNotion(): Promise<Post[]> {
+async function fetchPostsFromNotion(databaseId: string): Promise<Post[]> {
   try {
-    if (!DATABASE_ID) {
+    if (!databaseId) {
       throw new Error('NOTION_DATABASE_ID가 설정되지 않았습니다.');
     }
 
-    const dataSourceId = await getDataSourceId(DATABASE_ID);
+    const dataSourceId = await getDataSourceId(databaseId);
 
     let allPages: PageObjectResponse[] = [];
     let hasMore = true;
@@ -251,107 +154,17 @@ async function fetchPostsFromNotion(): Promise<Post[]> {
   }
 }
 
-const getCachedPosts = unstable_cache(fetchPostsFromNotion, ['notion-posts'], {
+const getCachedPosts = unstable_cache(shareInFlight(fetchPostsFromNotion), ['notion-posts'], {
   revalidate: NOTION_CACHE_REVALIDATE_SECONDS,
   tags: [NOTION_POSTS_CACHE_TAG],
 });
 
-export const getPosts = cache(getCachedPosts);
+export const getPosts = cache(() => getCachedPosts(DATABASE_ID));
 
-async function fetchPostBySlugFromNotion(slug: string): Promise<Post | null> {
-  try {
-    if (!DATABASE_ID) {
-      throw new Error('NOTION_DATABASE_ID가 설정되지 않았습니다.');
-    }
-
-    const dataSourceId = await getDataSourceId(DATABASE_ID);
-    const propertyNames = await getDatabasePropertyNames(DATABASE_ID);
-    const slugPropertyName = propertyNames['slug'];
-
-    if (!slugPropertyName) {
-      console.error('⚠️ [Notion] Slug 속성을 찾을 수 없습니다.');
-      console.error('    사용 가능한 속성:', Object.keys(propertyNames));
-      const allPosts = await fetchPostsFromNotion();
-      return allPosts.find((p) => p.slug === slug) || null;
-    }
-
-    const sampleResponse: QueryDataSourceResponse = await notion.dataSources.query({
-      data_source_id: dataSourceId,
-      page_size: 1,
-    });
-
-    if (sampleResponse.results.length === 0) {
-      console.error('⚠️ [Notion] 데이터베이스에 페이지가 없습니다.');
-      return null;
-    }
-
-    const samplePage = sampleResponse.results[0] as PageObjectResponse;
-    const slugProperty = samplePage.properties[slugPropertyName];
-    const slugPropertyType = slugProperty?.type;
-
-    let filter;
-    if (slugPropertyType === 'rich_text') {
-      filter = {
-        property: slugPropertyName,
-        rich_text: { equals: slug },
-      };
-    } else if (slugPropertyType === 'title') {
-      filter = {
-        property: slugPropertyName,
-        title: { equals: slug },
-      };
-    } else {
-      console.warn('⚠️ [Notion] 알 수 없는 Slug 속성 타입:', slugPropertyType);
-      const allPosts = await fetchPostsFromNotion();
-      return allPosts.find((p) => p.slug === slug) || null;
-    }
-
-    const response: QueryDataSourceResponse = await notion.dataSources.query({
-      data_source_id: dataSourceId,
-      filter,
-    });
-
-    if (response.results.length === 0) {
-      return null;
-    }
-
-    const page = response.results[0] as PageObjectResponse;
-    const props = page.properties;
-
-    const title = getStringPropertyValue(props.Title || props.Name || props.title);
-    const description = getStringPropertyValue(props.Description || props.description);
-    const date = getDatePropertyValue(props.Date || props.date);
-    const tags = getStringArrayPropertyValue(props.Tags || props.tags);
-    const category = getStringPropertyValue(props.Category || props.category);
-    const thumbnail = getStringPropertyValue(props.Thumbnail || props.thumbnail);
-
-    return {
-      id: page.id,
-      title: title,
-      slug: slug,
-      description: description,
-      date: date?.start || page.created_time,
-      tags: tags,
-      category: category,
-      thumbnail: thumbnail,
-    };
-  } catch (error: unknown) {
-    if (isNotionClientError(error)) {
-      console.error('❌ [Notion API Error] getPostBySlug 실패:', error.message);
-      console.error('❌ [Notion] 에러 코드:', error.code);
-    } else {
-      console.error('❌ [Notion] 알 수 없는 에러:', error);
-    }
-    throw error;
-  }
-}
-
-const getCachedPostBySlug = unstable_cache(fetchPostBySlugFromNotion, ['notion-post-by-slug'], {
-  revalidate: NOTION_CACHE_REVALIDATE_SECONDS,
-  tags: [NOTION_POSTS_CACHE_TAG],
+export const getPostBySlug = cache(async (slug: string) => {
+  const posts = await getPosts();
+  return posts.find((post) => post.slug === slug) ?? null;
 });
-
-export const getPostBySlug = cache(getCachedPostBySlug);
 
 async function getBlocksRecursively(blockId: string): Promise<NotionBlockType[]> {
   const blocks: NotionBlockType[] = [];
@@ -396,10 +209,14 @@ async function fetchPageBlocksFromNotion(pageId: string): Promise<NotionBlockTyp
   }
 }
 
-const getCachedPageBlocks = unstable_cache(fetchPageBlocksFromNotion, ['notion-page-blocks'], {
-  revalidate: NOTION_CACHE_REVALIDATE_SECONDS,
-  tags: [NOTION_BLOCKS_CACHE_TAG],
-});
+const getCachedPageBlocks = unstable_cache(
+  shareInFlight(fetchPageBlocksFromNotion),
+  ['notion-page-blocks'],
+  {
+    revalidate: NOTION_CACHE_REVALIDATE_SECONDS,
+    tags: [NOTION_BLOCKS_CACHE_TAG],
+  },
+);
 
 export const getPageBlocks = cache(getCachedPageBlocks);
 
@@ -459,18 +276,13 @@ export async function getPostsPaginated(
 }
 
 export async function getAllTags(): Promise<string[]> {
-  try {
-    const allPosts = await getPosts();
+  const allPosts = await getPosts();
 
-    const tags = allPosts
-      .flatMap((post) => post.tags || [])
-      .filter((tag): tag is string => !!tag && tag.trim() !== '');
+  const tags = allPosts
+    .flatMap((post) => post.tags || [])
+    .filter((tag): tag is string => !!tag && tag.trim() !== '');
 
-    const uniqueTags = Array.from(new Set(tags));
+  const uniqueTags = Array.from(new Set(tags));
 
-    return uniqueTags;
-  } catch (error) {
-    console.error('❌ [Notion] getAllTags 에러:', error);
-    return [];
-  }
+  return uniqueTags;
 }
